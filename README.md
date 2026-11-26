@@ -1,71 +1,324 @@
-# FoodBridge
+# 🍱 FoodBridge
 
-Food donation platform: donors list surplus food, verified NGOs request it, everyone tracks the handover.
+**Connecting surplus food with people who need it.**
 
-**Stack:** React (Vite) · Python (FastAPI) · SQL via SQLAlchemy (SQLite by default; PostgreSQL or MySQL supported) · REST + JWT
+FoodBridge is a food donation and redistribution platform where donors list surplus food, verified NGOs request donations, and both parties track the handover process.
 
-## Run it
+The platform aims to reduce food waste and make food donation more organized, transparent, and accessible.
 
-No database install needed: SQLite creates `foodbridge.db` automatically on first run.
+## 🛠️ Tech Stack
 
-### Backend
+- **Frontend:** React, Vite
+- **Backend:** Python, FastAPI
+- **Database:** SQLAlchemy, SQLite (default), PostgreSQL, MySQL
+- **API:** REST
+- **Authentication:** JWT
+
+## ✨ Features
+
+- Food donors can list surplus food.
+- Verified NGOs can request available donations.
+- Admin can manage NGO approvals.
+- Donation requests and handovers can be tracked.
+- Role-based workflows for donors, NGOs, and admins.
+- Partial food quantity allocation.
+- Automatic donation expiry handling.
+- Authentication and session management.
+- Dashboard and donation history.
+
+## 🚀 Getting Started
+
+SQLite is used by default, so no separate database installation is required for the default setup. The database file `foodbridge.db` is created automatically when the application initializes.
+
+### Prerequisites
+
+- Python
+- Node.js and npm
+- Git
+
+## ⚙️ Backend Setup
+
+### 1. Navigate to the backend directory
+
 ```bash
 cd backend
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+### 3. Activate the virtual environment
+
+**Windows (PowerShell):**
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**Windows (Command Prompt):**
+
+```cmd
+.venv\Scripts\activate.bat
+```
+
+**macOS / Linux:**
+
+```bash
+source .venv/bin/activate
+```
+
+### 4. Install dependencies
+
+```bash
 pip install -r requirements.txt
-cp .env.example .env                                # then edit JWT_SECRET
+```
+
+### 5. Configure environment variables
+
+Copy `.env.example` to `.env` and configure the required environment variables, including `JWT_SECRET`.
+
+**Windows:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**macOS / Linux:**
+
+```bash
+cp .env.example .env
+```
+
+Update the environment configuration before running the application.
+
+### 6. Start the backend server
+
+```bash
 uvicorn app.main:app --reload
 ```
-API: http://localhost:8000 · interactive docs: http://localhost:8000/docs
 
-### Frontend
+Backend:
+
+http://localhost:8000
+
+Interactive API documentation:
+
+http://localhost:8000/docs
+
+## 💻 Frontend Setup
+
+### 1. Navigate to the frontend directory
+
+Open a new terminal:
+
 ```bash
 cd frontend
+```
+
+### 2. Install dependencies
+
+```bash
 npm install
+```
+
+### 3. Configure environment variables
+
+Copy `.env.example` to `.env`.
+
+**Windows:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**macOS / Linux:**
+
+```bash
 cp .env.example .env
+```
+
+### 4. Start the frontend
+
+```bash
 npm run dev
 ```
-App: http://localhost:5173 (open it as `localhost`, not `127.0.0.1`: the backend's CORS list allows `http://localhost:5173`).
 
-The API address comes from `VITE_API_BASE_URL` in `frontend/.env` (default `http://127.0.0.1:8000`).
+Frontend:
 
-## Frontend structure
+http://localhost:5173
+
+> Open the frontend using `localhost` rather than `127.0.0.1` because the backend CORS configuration allows `http://localhost:5173`.
+
+The API URL is configured through `VITE_API_BASE_URL` in `frontend/.env`. The default is:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
+
+## 📁 Frontend Structure
+
+```text
 frontend/src/
-├── components/   reusable UI (Navbar, Sidebar, DonationCard, Modal, Alert, ...)
-├── context/      AuthContext: login, register, logout, session restore
-├── hooks/        useAsync: loading / error / reload for API calls
-├── layouts/      PublicLayout (website) and DashboardLayout (sidebar app)
-├── pages/        Home, Login, Register, Dashboard, Donations, AddDonation, Requests, Profile, Admin
-├── services/     api.js (axios + token + errors) and one service per backend area
-├── styles/       global.css, components.css, pages.css
-└── utils/        formatting helpers and token storage
+├── components/   Reusable UI components
+├── context/      Authentication context
+├── hooks/        Custom hooks
+├── layouts/      Public and dashboard layouts
+├── pages/        Application pages
+├── services/     API integration services
+├── styles/       Global and component styles
+└── utils/        Formatting and token utilities
 ```
 
-Routes: `/` landing, `/login`, `/register`, then (login required) `/app` overview, `/app/donations`, `/app/donations/new` (donors), `/app/requests`, `/app/profile`, `/app/admin` (admin).
+## 🗺️ Application Routes
 
-## Switching to PostgreSQL or MySQL
-Change `DATABASE_URL` in `backend/.env` and install the driver. The code stays the same.
-- PostgreSQL: `postgresql+psycopg2://user:password@localhost:5432/foodbridge` (`pip install psycopg2-binary`)
-- MySQL: `mysql+pymysql://user:password@localhost:3306/foodbridge` (`pip install pymysql`)
+| Route | Description |
+|---|---|
+| `/` | Landing page |
+| `/login` | Login |
+| `/register` | Registration |
+| `/app` | Dashboard |
+| `/app/donations` | Donations |
+| `/app/donations/new` | Create donation (donors) |
+| `/app/requests` | Donation requests |
+| `/app/profile` | User profile |
+| `/app/admin` | Admin dashboard |
 
-## Tables
-- `users`: id, name, email, password_hash, role (donor/ngo/admin), organization, registration_no, verified
-- `donations`: id, donor_id → users, food_type, quantity, remaining, unit, expires_at, pickup_address, status
-- `requests`: id, donation_id → donations, donor_id → users, ngo_id → users, quantity, status
+Dashboard routes require authentication. Admin and donor routes are role-specific.
 
-## Try the full flow
-1. Register with the `ADMIN_EMAIL` from `.env` (becomes admin).
-2. Register a **donor** and an **NGO** (second browser or private window).
-3. Admin: approve the NGO under "NGO approvals".
-4. Donor: list food. NGO: request it. Donor: accept, then NGO: mark picked up, then donor: confirm handover.
-5. Check the History page for each role.
+## 🔄 How It Works
 
-## How it works
-- **Request status:** pending → accepted → picked_up → completed (or rejected). The server enforces who can do each step.
-- **Donation status:** available → claimed (all quantity allocated) → completed. Also expired and cancelled.
-- **Partial pickups:** accepting a request subtracts from the remaining quantity in a single atomic SQL UPDATE, so two NGOs can't over-claim.
-- **Expiry:** listings past their expiry time are marked expired whenever the list is loaded.
+### Request Status
 
-## Next steps
-Alembic migrations, notifications, pytest tests, location filtering, impact stats, deployment.
+```text
+pending → accepted → picked_up → completed
+                    ↘ rejected
+```
+
+The backend enforces role-based permissions for request status changes.
+
+### Donation Status
+
+```text
+available → claimed → completed
+```
+
+Donations can also expire or be cancelled.
+
+### Partial Pickups
+
+When a request is accepted, the remaining donation quantity is updated through an atomic SQL operation to help prevent multiple NGOs from claiming more food than is available.
+
+### Expiry Handling
+
+Donations that pass their expiry time are marked as expired when donation listings are loaded.
+
+## 🗄️ Database Tables
+
+### Users
+
+Stores user information, roles, and verification details.
+
+- `id`
+- `name`
+- `email`
+- `password_hash`
+- `role` — donor, NGO, or admin
+- `organization`
+- `registration_no`
+- `verified`
+
+### Donations
+
+Stores food donation listings.
+
+- `id`
+- `donor_id`
+- `food_type`
+- `quantity`
+- `remaining`
+- `unit`
+- `expires_at`
+- `pickup_address`
+- `status`
+
+### Requests
+
+Stores NGO donation requests.
+
+- `id`
+- `donation_id`
+- `donor_id`
+- `ngo_id`
+- `quantity`
+- `status`
+
+## 🧪 Try the Full Workflow
+
+1. Register using the configured `ADMIN_EMAIL` from the backend environment.
+2. Register a donor account.
+3. Register an NGO account.
+4. Log in as admin and approve the NGO.
+5. Log in as donor and create a food donation.
+6. Log in as NGO and request the donation.
+7. Donor accepts the request.
+8. NGO marks the donation as picked up.
+9. Donor confirms the handover.
+10. Check the History page for each role.
+
+## 🐘 Switching to PostgreSQL
+
+Update `DATABASE_URL` in `backend/.env` and install the required driver.
+
+Example:
+
+```env
+DATABASE_URL=postgresql+psycopg2://user:password@localhost:5432/foodbridge
+```
+
+Install the driver:
+
+```bash
+pip install psycopg2-binary
+```
+
+## 🐬 Switching to MySQL
+
+Update `DATABASE_URL` in `backend/.env`.
+
+Example:
+
+```env
+DATABASE_URL=mysql+pymysql://user:password@localhost:3306/foodbridge
+```
+
+Install the driver:
+
+```bash
+pip install pymysql
+```
+
+## 🔮 Future Improvements
+
+- Database migrations using Alembic
+- Notifications
+- Automated tests using pytest
+- Location-based donation filtering
+- Impact statistics and analytics
+- Production deployment
+
+## 👩‍💻 Author
+
+**Aditi Patil**
+
+Full Stack Developer
+
+## 📄 License
+
+This project is developed for educational and portfolio purposes.
+
+---
+
+⭐ **FoodBridge — Making food donation easier and reducing food waste.**

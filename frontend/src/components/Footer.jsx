@@ -12,15 +12,15 @@ export default function Footer() {
         </div>
         <div>
           <h4>Explore</h4>
-          <a href="/#about">About</a>
-          <a href="/#how">How it works</a>
-          <Link to="/app/donations">Donations</Link>
+          <Link to="/about">About Us</Link>
+          <Link to="/how-it-works">How It Works</Link>
+          <Link to="/contact">Contact Us</Link>
         </div>
         <div>
           <h4>Join</h4>
-          <Link to="/register?role=donor">Donate food</Link>
-          <Link to="/register?role=ngo">Register your NGO</Link>
-          <Link to="/login">Login</Link>
+          <Link to="/signin?tab=register&role=donor">Donate food</Link>
+          <Link to="/signin?tab=register&role=ngo">Register your NGO</Link>
+          <Link to="/signin">Sign In</Link>
         </div>
         <div>
           <h4>Contact</h4>

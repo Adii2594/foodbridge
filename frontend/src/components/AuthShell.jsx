@@ -1,7 +1,7 @@
 import { HeartHandshake, ShieldCheck, Timer } from "lucide-react";
 import Logo from "./Logo";
 
-export default function AuthShell({ title, subtitle, children }) {
+export default function AuthShell({ title, subtitle, children, wide = false }) {
   return (
     <div className="auth">
       <section className="auth__panel">
@@ -17,7 +17,7 @@ export default function AuthShell({ title, subtitle, children }) {
         <small>Reducing food waste, one meal at a time.</small>
       </section>
       <section className="auth__form">
-        <div className="auth__card">
+        <div className={`auth__card ${wide ? "auth__card--wide" : ""}`}>
           <h1>{title}</h1>
           <p className="muted">{subtitle}</p>
           {children}

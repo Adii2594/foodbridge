@@ -19,15 +19,23 @@ export function timeLeft(iso) {
 }
 
 export const STATUS_LABEL = {
-  available: "Available", claimed: "Fully claimed", completed: "Completed", expired: "Expired", cancelled: "Cancelled",
-  pending: "Pending", accepted: "Accepted", picked_up: "Picked up", rejected: "Rejected",
+  draft: "Draft", submitted: "Submitted", pending_review: "Pending review", needs_info: "Needs more information",
+  on_hold: "On hold", approved: "Approved", rejected: "Rejected", available: "Available",
+  requested: "Requested", accepted: "Accepted by donor", ready_for_pickup: "Ready for pickup", collected: "Collected",
+  completed: "Completed", cancelled: "Cancelled", expired: "Expired", pending: "Pending",
+  not_required: "Not required", not_submitted: "Not submitted", active: "Active", suspended: "Suspended",
+  open: "Open", reviewed: "Reviewed", action_taken: "Action taken", dismissed: "Dismissed", none: "None",
 };
 
 export const STATUS_TONE = {
-  available: "green", completed: "green", accepted: "green", picked_up: "green",
-  pending: "orange", claimed: "orange",
-  expired: "grey", cancelled: "grey", rejected: "red",
+  approved: "green", available: "green", accepted: "green", completed: "green", active: "green", reviewed: "green", action_taken: "green",
+  pending: "orange", submitted: "orange", pending_review: "orange", requested: "orange", needs_info: "orange", on_hold: "orange",
+  ready_for_pickup: "orange", collected: "orange", not_submitted: "orange", open: "orange",
+  draft: "grey", cancelled: "grey", expired: "grey", not_required: "grey", dismissed: "grey", none: "grey",
+  rejected: "red", suspended: "red",
 };
+
+export const toIso = (localValue) => (localValue ? new Date(localValue).toISOString() : undefined);
 
 // value for <input type="datetime-local">
 export function toLocalInputValue(date = new Date()) {

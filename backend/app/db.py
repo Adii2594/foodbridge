@@ -29,3 +29,8 @@ def utcnow() -> datetime:
 
 def iso(dt):
     return dt.isoformat() + "Z" if dt else None
+
+
+def to_naive_utc(dt: datetime) -> datetime:
+    """Aware datetime -> naive UTC (the form every database stores here)."""
+    return dt.astimezone(timezone.utc).replace(tzinfo=None) if dt.tzinfo else dt

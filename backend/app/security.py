@@ -33,6 +33,8 @@ def current_user(cred: HTTPAuthorizationCredentials = Depends(bearer), db: Sessi
     user = db.get(User, int(data["sub"]))
     if not user:
         raise HTTPException(401, "Account not found")
+    if user.account_status == "suspended":
+        raise HTTPException(403, "Your account is suspended. Contact the FoodBridge administrator.")
     return user
 
 
@@ -42,3 +44,9 @@ def require_role(*roles):
             raise HTTPException(403, "You don't have access to this action")
         return user
     return dep
+
+
+def verified_ngo(user: User = Depends(require_role("ngo"))):
+    if user.verification_status != "approved":
+        raise HTTPException(403, "Your NGO must be verified by an admin before you can do this")
+    return user
